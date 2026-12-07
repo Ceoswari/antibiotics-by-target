@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antibiotics by Target</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Same family as "Cytokines in Four Acts": one reading column, the targets as the organizing story, a map, a coverage explorer, cards, then a self-quiz. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#17202b; --muted:#566273; --line:#d8dee7;
+  --blue:#1f5fbf; --blue-soft:#e3ecfa; --gold:#a86f00; --gold-soft:#fbf0d9;
+  --t-wall:#1f5fbf; --t-mem:#3d6b73; --t-rib:#6a4fb3; --t-dna:#a86f00; --t-fol:#2f7d5b;
+  --ok:#1f5fbf; --bad:#a86f00;
+  --display:"Familjen Grotesk",system-ui,sans-serif;
+  --body:"Literata",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10151c; --surface:#18202a; --fg:#e6ebf2; --muted:#9aa6b6; --line:#2b3542;
+  --blue:#7aa7ef; --blue-soft:#1b2a40; --gold:#e0ad4a; --gold-soft:#33291a;
+  --t-wall:#7aa7ef; --t-mem:#7fb3bb; --t-rib:#ab97e6; --t-dna:#e0ad4a; --t-fol:#6cc49b; --ok:#7aa7ef; --bad:#e0ad4a; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16.5px;line-height:1.6;padding:32px max(16px,env(safe-area-inset-left)) 64px}
+.wrap{max-width:1040px;margin:0 auto;display:grid;gap:56px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.65rem;font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0;max-width:66ch}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.1rem;color:var(--muted)}
+section{display:grid;gap:18px}
+.mono{font-family:var(--mono);font-size:.9em}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.acts{grid-template-columns:1fr}}
+.act{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.act .num{font-family:var(--mono);font-size:.75rem;color:var(--c);letter-spacing:.06em;text-transform:uppercase}
+.act p{font-size:.95rem}
+.act .who{font-size:.85rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:.78rem;padding:2px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.callout{background:var(--blue-soft);border-radius:10px;padding:18px 20px;display:grid;gap:8px}
+.callout.gold{background:var(--gold-soft)}
+.callout b{font-family:var(--display)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.93rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-size:.85rem;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--display);font-weight:700}
+td .sub{font-family:var(--mono);font-size:.72rem;font-weight:500;color:var(--muted)}
+/* ladder */
+.ladder{display:grid;gap:8px}
+.rung{display:grid;grid-template-columns:minmax(150px,220px) 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--t-wall);border-radius:8px;padding:10px 14px}
+.rung .d{font-family:var(--display);font-weight:700}
+.rung .add{font-size:.93rem}
+.rung .add b{font-family:var(--mono);font-size:.82rem;color:var(--blue)}
+.rung .add i{font-style:normal;font-family:var(--mono);font-size:.82rem;color:var(--gold)}
+@media (max-width:560px){.rung{grid-template-columns:1fr;gap:2px}}
+/* map */
+.map svg{display:block;width:100%;min-width:760px;height:auto;font-family:var(--display)}
+.cellbody{fill:var(--surface)}
+.om{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:7 5}
+.pg{fill:none;stroke:var(--t-wall);stroke-width:12;stroke-opacity:.25}
+.im{fill:var(--bg);stroke:var(--t-mem);stroke-width:3}
+.struct{font-family:var(--mono);font-size:11.5px;fill:var(--muted)}
+.dl{font-size:15px;font-weight:700;fill:var(--fg)}
+.ds{font-family:var(--mono);font-size:11.5px;fill:var(--muted)}
+.a-wall{stroke:var(--t-wall)} .a-mem{stroke:var(--t-mem)} .a-rib{stroke:var(--t-rib)} .a-dna{stroke:var(--t-dna)} .a-fol{stroke:var(--t-fol)}
+.arr path{fill:none;stroke-width:2.2}
+.rib50{fill:var(--t-rib);fill-opacity:.18;stroke:var(--t-rib);stroke-width:2}
+.rib30{fill:var(--t-rib);fill-opacity:.32;stroke:var(--t-rib);stroke-width:2}
+.dna{fill:none;stroke:var(--t-dna);stroke-width:3}
+.fbox{fill:var(--surface);stroke:var(--t-fol);stroke-width:1.8}
+.ftxt{font-family:var(--mono);font-size:12px;fill:var(--fg);text-anchor:middle}
+/* explorer */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.fbtn{font-family:var(--display);font-size:.9rem;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.fbtn[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.fbtn:focus-visible,.opt:focus-visible,.qbtn:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.explorer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px}
+select{font:inherit;font-family:var(--display);font-size:1rem;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:100%}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:18px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.sw.y{background:var(--blue)} .sw.p{border:2px dashed var(--gold);background:var(--gold-soft)} .sw.n{border:1px solid var(--line);background:var(--bg)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.grp h4{margin:0 0 6px;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500}
+.bugs{display:grid;gap:6px}
+.bug{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:7px;font-size:.92rem;border:1px solid var(--line);background:var(--bg)}
+.bug.y{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.bug.p{border:2px dashed var(--gold);background:var(--gold-soft)}
+.bug .lv{font-family:var(--mono);font-size:.72rem;white-space:nowrap;align-self:center}
+.bug.n .lv{color:var(--muted)}
+.druglist{display:grid;gap:14px}
+.dgrp h4{margin:0 0 6px;font-family:var(--display);font-size:1rem}
+.dgrp .chips .chip{font-size:.85rem}
+.chip.y{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.chip.p{border:2px dashed var(--gold);color:var(--fg);background:var(--gold-soft)}
+.note{font-size:.88rem;color:var(--muted)}
+/* cards */
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .name{font-family:var(--display);font-size:1.15rem;font-weight:700}
+.card .tag{font-family:var(--mono);font-size:.68rem;color:var(--c);text-transform:uppercase;letter-spacing:.05em;text-align:right}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.9rem}
+.card dt{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;padding-top:3px}
+.card dd{margin:0;min-width:0}
+.card .hook{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.cid{font-family:var(--mono);font-size:.68rem;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:16px}
+.qhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+.score{font-family:var(--mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.qtitle{font-family:var(--display);font-weight:700}
+.qtype{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.prompt{font-size:1.15rem;font-family:var(--display);font-weight:500;min-height:2.6em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);text-align:left;font-family:var(--display);font-size:1rem}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border:2px solid var(--ok);background:var(--blue-soft)}
+.opt.wrong{border:2px dashed var(--bad);background:var(--gold-soft)}
+.opt .key{font-family:var(--mono);font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:10px}
+.feedback{font-size:.95rem;display:grid;gap:4px}
+.feedback .verdict{font-family:var(--display);font-weight:700}
+.qbtn{justify-self:start;font-family:var(--display);padding:9px 18px;border-radius:8px;border:0;background:var(--fg);color:var(--bg)}
+.weak{font-size:.85rem;color:var(--muted)}
+footer{font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.opt,.fbtn{transition:background .15s,border-color .15s}}
+</style></head><body>
+<div class="wrap">
+
+<header style="display:grid;gap:12px">
+  <div class="eyebrow">Microbiology · tutoring review</div>
+  <h1>Antibiotics by Target</h1>
+  <p class="lede">Every antibacterial drug works by breaking one part of the bacterium. If you know which part a drug hits, a lot of the rest follows: whether it kills or just stops growth, which bugs it can reach, and even some of its side effects.</p>
+  <p class="lede">Lined up with MIID Antibiotics I and II. The spectrum explorer is read off the lecture's own flower charts.</p>
+</header>
+
+<section>
+  <h2>Test yourself</h2>
+  <p>Rapid fire, as many as you want. Mixed covers everything, or drill one kind: what a drug covers, what's first-line for a bug or infection, side effects, or mechanism. Right answers move on by themselves; wrong ones stop and show you why, and anything you miss comes back more often. Keys 1 to 4 answer, Enter goes to the next one. Everything you need to learn it is further down the page.</p>
+  <div class="filters" role="group" aria-label="Question type" id="qmodes">
+    <button class="fbtn" data-q="mix" aria-pressed="true">Mixed</button>
+    <button class="fbtn" data-q="cov" aria-pressed="false">Coverage</button>
+    <button class="fbtn" data-q="first" aria-pressed="false">First-line</button>
+    <button class="fbtn" data-q="ae" aria-pressed="false">Side effects</button>
+    <button class="fbtn" data-q="mech" aria-pressed="false">Mechanism</button>
+  </div>
+  <div class="quiz" aria-live="polite">
+    <div class="qhead"><div class="qtitle" id="qtitle">Mixed</div>
+      <div class="score"><span id="score">0 / 0</span> · streak <span id="streak">0</span> · best <span id="best">0</span></div></div>
+    <div class="qtype" id="qtype"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="fb" hidden></div>
+    <button class="qbtn" id="next" hidden>Next question (Enter)</button>
+    <div class="weak" id="weak" hidden></div>
+  </div>
+</section>
+
+<section>
+  <h2>Four places to hit a bacterium</h2>
+  <p>The lecture sorts every drug into cell wall inhibitors, protein synthesis inhibitors, DNA active drugs and a miscellaneous group. That miscellaneous group mostly sorts itself too, so here it is as four targets, from the outside of the bug to the inside.</p>
+  <div class="acts">
+    <div class="act" style="--c:var(--t-wall)">
+      <div class="num">Target 1 · The wall</div>
+      <h3>Break the wall</h3>
+      <p>Peptidoglycan holds the bug together against its own pressure. Stop building it and the bacterium bursts. All of these kill.</p>
+      <div class="chips"><span class="chip">Penicillins</span><span class="chip">Cephalosporins</span><span class="chip">Carbapenems</span><span class="chip">Aztreonam</span><span class="chip">Vancomycin</span><span class="chip">Fosfomycin</span></div>
+      <div class="who">Ask: does it bind PBPs or D-Ala-D-Ala?</div>
+    </div>
+    <div class="act" style="--c:var(--t-mem)">
+      <div class="num">Target 2 · The membrane</div>
+      <h3>Punch the membrane</h3>
+      <p>Daptomycin inserts into the membrane with calcium and depolarizes it. Fast killing, Gram-positives only.</p>
+      <div class="chips"><span class="chip">Daptomycin</span></div>
+      <div class="who">Ask: is it the MRSA drug you can't use in the lung?</div>
+    </div>
+    <div class="act" style="--c:var(--t-rib)">
+      <div class="num">Target 3 · The ribosome</div>
+      <h3>Stop making protein</h3>
+      <p>The bacterial ribosome is 70S, built from a 30S and a 50S piece. Most of these only stop growth; aminoglycosides are the exception and kill.</p>
+      <div class="chips"><span class="chip">30S: Aminoglycosides</span><span class="chip">30S: Tetracyclines</span><span class="chip">50S: Macrolides</span><span class="chip">50S: Clindamycin</span><span class="chip">50S: Linezolid</span></div>
+      <div class="who">Ask: 30S or 50S?</div>
+    </div>
+    <div class="act" style="--c:var(--t-dna)">
+      <div class="num">Target 4 · DNA and its parts</div>
+      <h3>Wreck the DNA</h3>
+      <p>Block the enzymes that unwind DNA, shred it with free radicals, block transcription, or starve the bug of folate it needs to build DNA.</p>
+      <div class="chips"><span class="chip">Fluoroquinolones</span><span class="chip">Metronidazole</span><span class="chip">Fidaxomicin</span><span class="chip">TMP-SMX</span></div>
+      <div class="who">Ask: is it touching DNA, RNA or folate?</div>
+    </div>
+  </div>
+  <div class="callout">
+    <b>Two shortcuts for the ribosome</b>
+    <p><span class="mono">"AT 30"</span>: <b>A</b>minoglycosides and <b>T</b>etracyclines bind the 30S. Everything else on the ribosome in this lecture (macrolides, clindamycin, linezolid) binds the 50S. And the rule that protein synthesis inhibitors are bacteriostatic has one big exception you should always remember: aminoglycosides kill.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Where each drug hits</h2>
+  <p>Read the map from the outside in. Wall drugs on the left, the ribosome on the right, DNA drugs coming in from the top, and the folate assembly line along the bottom where sulfamethoxazole and trimethoprim block two steps in a row.</p>
+  <div class="scroll map">
+  <svg viewBox="0 0 1000 630" role="img" aria-labelledby="mT mD">
+    <title id="mT">Antibiotic target map</title>
+    <desc id="mD">A bacterium drawn from outside in: the outer membrane (Gram-negatives only), the peptidoglycan wall, the cell membrane, and inside the DNA, the ribosome with its 30S and 50S subunits, and the folate pathway from PABA to DHF to THF to DNA bases. Beta-lactams bind PBPs in the wall, vancomycin caps D-Ala-D-Ala, fosfomycin blocks the first step of wall synthesis, daptomycin depolarizes the membrane, cefiderocol rides the iron pump through the outer membrane. Macrolides, clindamycin and linezolid bind the 50S; aminoglycosides and tetracyclines bind the 30S. Fluoroquinolones block DNA gyrase and topoisomerase IV, metronidazole forms radicals that break DNA, fidaxomicin blocks RNA polymerase. Sulfamethoxazole blocks PABA to DHF and trimethoprim blocks DHF to THF.</desc>
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+      <marker id="tb" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="11" markerHeight="11" orient="auto"><path d="M5,0 L5,10" stroke="context-stroke" stroke-width="2.6"/></marker>
+    </defs>
+    <!-- the cell -->
+    <rect x="250" y="110" width="500" height="420" rx="70" class="cellbody"/>
+    <rect x="250" y="110" width="500" height="420" rx="70" class="om"/>
+    <rect x="268" y="128" width="464" height="384" rx="58" class="pg"/>
+    <rect x="286" y="146" width="428" height="348" rx="46" class="im"/>
+    <text x="650" y="548" text-anchor="middle" class="struct">outer membrane (Gram-negatives only)</text>
+    <text x="726" y="340" text-anchor="end" class="struct" transform="rotate(90 726 340)">peptidoglycan wall</text>
+    <text x="690" y="168" text-anchor="end" class="struct">cell membrane</text>
+    <!-- DNA -->
+    <path class="dna" d="M370,200 C390,180 410,220 430,200 C450,180 470,220 490,200 C510,180 520,230 500,250 C480,270 460,235 440,255 C420,275 400,240 380,260 C360,280 350,230 370,200"/>
+    <text x="435" y="295" text-anchor="middle" class="struct">DNA</text>
+    <!-- ribosome -->
+    <ellipse cx="615" cy="232" rx="58" ry="34" class="rib50"/>
+    <ellipse cx="615" cy="284" rx="44" ry="22" class="rib30"/>
+    <text x="615" y="237" text-anchor="middle" class="dl" style="font-size:14px">50S</text>
+    <text x="615" y="289" text-anchor="middle" class="dl" style="font-size:13px">30S</text>
+    <text x="615" y="325" text-anchor="middle" class="struct">ribosome (70S)</text>
+    <!-- folate -->
+    <g>
+      <rect x="300" y="420" width="78" height="30" rx="6" class="fbox"/><text x="339" y="440" class="ftxt">PABA</text>
+      <rect x="418" y="420" width="70" height="30" rx="6" class="fbox"/><text x="453" y="440" class="ftxt">DHF</text>
+      <rect x="528" y="420" width="70" height="30" rx="6" class="fbox"/><text x="563" y="440" class="ftxt">THF</text>
+      <rect x="616" y="420" width="88" height="30" rx="6" class="fbox"/><text x="660" y="440" class="ftxt">DNA bases</text>
+      <g class="arr"><path class="a-fol" d="M378,435 L414,435" marker-end="url(#ah)"/><path class="a-fol" d="M488,435 L524,435" marker-end="url(#ah)"/><path class="a-fol" d="M598,435 L612,435" marker-end="url(#ah)"/></g>
+      <text x="500" y="478" text-anchor="middle" class="struct">folate assembly line</text>
+    </g>
+    <!-- left: wall and membrane drugs -->
+    <g class="arr">
+      <path class="a-wall" d="M238,175 L264,175" marker-end="url(#ah)"/>
+      <path class="a-wall" d="M238,255 L264,255" marker-end="url(#ah)"/>
+      <path class="a-wall" d="M238,335 L264,335" marker-end="url(#ah)"/>
+      <path class="a-mem" d="M238,405 L283,405" marker-end="url(#ah)"/>
+      <path class="a-wall" d="M238,488 L254,488" marker-end="url(#ah)"/>
+    </g>
+    <text x="232" y="172" text-anchor="end" class="dl">β-lactams</text><text x="232" y="189" text-anchor="end" class="ds">bind PBPs, stop cross-linking</text>
+    <text x="232" y="252" text-anchor="end" class="dl">Vancomycin</text><text x="232" y="269" text-anchor="end" class="ds">caps D-Ala-D-Ala</text>
+    <text x="232" y="332" text-anchor="end" class="dl">Fosfomycin</text><text x="232" y="349" text-anchor="end" class="ds">blocks the first step</text>
+    <text x="232" y="402" text-anchor="end" class="dl">Daptomycin</text><text x="232" y="419" text-anchor="end" class="ds">depolarizes the membrane</text>
+    <text x="232" y="485" text-anchor="end" class="dl">Cefiderocol</text><text x="232" y="502" text-anchor="end" class="ds">rides the iron pump in</text>
+    <!-- right: ribosome -->
+    <g class="arr">
+      <path class="a-rib" d="M762,222 L676,228" marker-end="url(#ah)"/>
+      <path class="a-rib" d="M762,296 L662,288" marker-end="url(#ah)"/>
+    </g>
+    <text x="768" y="208" class="dl">50S</text><text x="768" y="226" class="ds">macrolides, clindamycin,</text><text x="768" y="241" class="ds">linezolid (bacteriostatic)</text>
+    <text x="768" y="290" class="dl">30S</text><text x="768" y="308" class="ds">aminoglycosides (kill),</text><text x="768" y="323" class="ds">tetracyclines (static)</text>
+    <!-- top: DNA drugs -->
+    <g class="arr">
+      <path class="a-dna" d="M300,66 L392,198" marker-end="url(#ah)"/>
+      <path class="a-dna" d="M500,66 L458,190" marker-end="url(#ah)"/>
+      <path class="a-dna" d="M700,66 L512,232" marker-end="url(#ah)"/>
+    </g>
+    <text x="300" y="34" text-anchor="middle" class="dl">Fluoroquinolones</text><text x="300" y="51" text-anchor="middle" class="ds">DNA gyrase, topo IV</text>
+    <text x="500" y="34" text-anchor="middle" class="dl">Metronidazole</text><text x="500" y="51" text-anchor="middle" class="ds">radicals break DNA</text>
+    <text x="700" y="34" text-anchor="middle" class="dl">Fidaxomicin</text><text x="700" y="51" text-anchor="middle" class="ds">RNA polymerase</text>
+    <!-- bottom: folate -->
+    <g class="arr">
+      <path class="a-fol" d="M396,566 L396,442" marker-end="url(#tb)"/>
+      <path class="a-fol" d="M506,566 L506,442" marker-end="url(#tb)"/>
+    </g>
+    <text x="400" y="586" text-anchor="end" class="dl">Sulfamethoxazole</text><text x="400" y="603" text-anchor="end" class="ds">dihydropteroate synthase</text>
+    <text x="502" y="586" text-anchor="start" class="dl">Trimethoprim</text><text x="502" y="603" text-anchor="start" class="ds">dihydrofolate reductase</text>
+  </svg>
+  </div>
+  <div class="callout">
+    <b>Four things the map explains</b>
+    <p><b>Why vancomycin misses Gram-negatives.</b> It is a huge molecule that grabs the wall from the outside. In a Gram-negative the outer membrane is in the way, so it never reaches the wall.</p>
+    <p><b>Why wall drugs help aminoglycosides.</b> A damaged wall lets the aminoglycoside get in, which is why ampicillin plus gentamicin works on Enterococcus when neither is great alone.</p>
+    <p><b>Why TMP-SMX kills when each half only slows growth.</b> Two blocks in a row on the same assembly line. The combination is bactericidal.</p>
+    <p><b>Why cefiderocol is the "Trojan horse."</b> Resistant Gram-negatives close their porins and pump drugs out. Cefiderocol carries iron and gets pulled in through the bug's own iron transporter.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The β-lactam ladder</h2>
+  <p>Most of Antibiotics I is β-lactams, and they are easiest to learn as a ladder: each step keeps what the step below covers and adds something. The lecture's own building blocks slide is exactly this.</p>
+  <div class="ladder">
+    <div class="rung"><span class="d">Penicillin G / V</span><span class="add"><b>Strep</b> (group A strep, some S. pneumoniae), Clostridium, Treponema. Drug of choice for syphilis and strep throat.</span></div>
+    <div class="rung"><span class="d">Nafcillin / oxacillin</span><span class="add">Strep <b>+ MSSA</b>. Bulky side chain resists β-lactamase. "Naf for Staph."</span></div>
+    <div class="rung"><span class="d">Ampicillin / amoxicillin</span><span class="add">Strep <b>+ Enterococcus faecalis, Listeria, some Gram-negatives</b> (H. influenzae, E. coli), <i>but loses MSSA</i>. "Amp up for Listeria."</span></div>
+    <div class="rung"><span class="d">Amox-clav / amp-sulbactam</span><span class="add">Add a β-lactamase inhibitor: <b>+ MSSA back, + more Gram-negatives, + anaerobes</b> (B. fragilis). Animal bites, dental infections.</span></div>
+    <div class="rung"><span class="d">Piperacillin-tazobactam</span><span class="add">All of that <b>+ Pseudomonas</b> and stronger Gram-negative coverage. Severe intra-abdominal infections.</span></div>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Cephalosporins</th><th>Gram-positive</th><th>Gram-negative</th><th>Pseudomonas</th><th>The one thing to know</th></tr></thead>
+    <tbody>
+      <tr><td>1st<br><span class="sub">cefazolin, cephalexin</span></td><td>Strong (strep, MSSA)</td><td>PEcK: Proteus, E. coli, Klebsiella</td><td>No</td><td>Surgical prophylaxis; skin infections</td></tr>
+      <tr><td>2nd<br><span class="sub">cefuroxime, cefoxitin</span></td><td>Moderate</td><td>HENS PEcK: adds H. influenzae, Enterobacter, Neisseria, Serratia</td><td>No</td><td>Cefoxitin and cefotetan reach some anaerobes</td></tr>
+      <tr><td>3rd<br><span class="sub">ceftriaxone, cefotaxime</span></td><td>Good strep</td><td>Strong</td><td>No</td><td>Ceftriaxone: meningitis, gonorrhea, disseminated Lyme. Biliary, not renal.</td></tr>
+      <tr><td>3rd<br><span class="sub">ceftazidime</span></td><td>Unreliable</td><td>Strong</td><td><b>Yes</b></td><td>Swap ceftriaxone's Gram-positives for Pseudomonas</td></tr>
+      <tr><td>4th<br><span class="sub">cefepime</span></td><td>Strong</td><td>Strong</td><td><b>Yes</b></td><td>Febrile neutropenia; neurotoxicity if the dose isn't lowered for the kidneys</td></tr>
+      <tr><td>5th<br><span class="sub">ceftaroline</span></td><td>Strong, <b>including MRSA</b></td><td>Some</td><td>No</td><td>Binds PBP2a, the altered PBP that makes MRSA resistant</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout gold">
+    <b>Generation 1 to 3: "lose the + to gain the −"</b>
+    <p>Later generations get smaller, more polar side chains that slip through Gram-negative porins, and they bind Gram-positive PBPs less well. Cefepime and ceftaroline break the trend by being strong on both sides. No cephalosporin reliably covers Enterococcus.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Who covers what</h2>
+  <p>This is the lecture's flower charts turned into something you can click. Pick a drug to see the bugs it reaches, or pick a bug to see every drug that reaches it. Solid blue means reliable. A gold dashed outline means the chart shades it lightly: the drug works on it, but resistance is common, so you can't count on it without a culture.</p>
+  <div class="explorer">
+    <div class="tabs" role="group" aria-label="Explore by">
+      <button class="fbtn" data-m="drug" aria-pressed="true">Pick a drug</button>
+      <button class="fbtn" data-m="bug" aria-pressed="false">Pick a bug</button>
+    </div>
+    <label><span class="eyebrow" id="pickLbl">Drug</span><br><select id="pick" aria-labelledby="pickLbl"></select></label>
+    <div class="legend2"><span><span class="sw y"></span>Reliable</span><span><span class="sw p"></span>Often resistant</span><span><span class="sw n"></span>Not covered</span></div>
+    <div id="out"></div>
+  </div>
+</section>
+
+<section>
+  <h2>When the vignette says…</h2>
+  <p>Side effects are where these drugs get asked most. The lecture ends with this exact table; learn it as "symptom, then drug."</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>The vignette says</th><th>Think first of</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Tendon rupture, aortic aneurysm</td><td>Fluoroquinolones</td><td>Also QT prolongation; avoid for simple infections</td></tr>
+      <tr><td>Flushing and itching of face, neck and chest during the infusion</td><td>Vancomycin</td><td>Vancomycin infusion syndrome: direct histamine release, not an allergy. Slow the infusion.</td></tr>
+      <tr><td>Hearing loss, kidney injury</td><td>Aminoglycosides</td><td>Ototoxicity can be permanent; also neuromuscular blockade</td></tr>
+      <tr><td>Serotonin syndrome in a patient on an SSRI</td><td>Linezolid</td><td>Weak MAOI activity; also low platelets after about 2 weeks</td></tr>
+      <tr><td>Pseudomembranous colitis</td><td>Clindamycin</td><td>The classic C. difficile drug, though many antibiotics raise the risk</td></tr>
+      <tr><td>Stained teeth in a child</td><td>Tetracyclines</td><td>Also photosensitivity, esophagitis; avoid in pregnancy; don't take with milk or antacids</td></tr>
+      <tr><td>Flushing and vomiting after alcohol</td><td>Metronidazole, cefotetan</td><td>Disulfiram-like reaction</td></tr>
+      <tr><td>Hyperkalemia, crystals in the urine</td><td>TMP-SMX</td><td>Trimethoprim causes the high potassium; also marrow suppression, SJS</td></tr>
+      <tr><td>QT prolongation</td><td>Macrolides, fluoroquinolones</td><td>Erythromycin and clarithromycin also inhibit CYP</td></tr>
+      <tr><td>High CK, muscle pain</td><td>Daptomycin</td><td>Also eosinophilic pneumonia</td></tr>
+      <tr><td>Confusion, myoclonus or seizures with kidney failure</td><td>Cefepime</td><td>Builds up when the dose isn't adjusted; blocks GABA-A</td></tr>
+      <tr><td>Seizures</td><td>Carbapenems</td><td>Imipenem worst, then meropenem, then ertapenem</td></tr>
+      <tr><td>Interstitial nephritis</td><td>Nafcillin</td><td>Oxacillin leans toward the liver instead</td></tr>
+      <tr><td>Rash after amoxicillin in a teen with a sore throat</td><td>Ampicillin, amoxicillin</td><td>Rash in a viral illness (mono), not a true allergy</td></tr>
+      <tr><td>Fever and chills right after treating syphilis</td><td>Penicillin</td><td>Jarisch-Herxheimer: dying spirochetes release inflammatory products</td></tr>
+      <tr><td>Jaundice in a newborn</td><td>Ceftriaxone</td><td>Displaces bilirubin; also biliary sludge in adults</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout">
+    <b>The allergy questions</b>
+    <p><b>True anaphylaxis to penicillin?</b> Aztreonam. Its single-ring structure isn't recognized as a penicillin or cephalosporin (the one overlap is ceftazidime, which shares a side chain). It only covers Gram-negatives, so empiric use needs a Gram-positive partner.</p>
+    <p><b>A mild, non-hives rash with amoxicillin?</b> A cephalosporin with a different side chain, like cefdinir, is fine. Carbapenem cross-reactivity with penicillin is under 1%.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Every drug, by target</h2>
+  <p>Each card gives the mechanism, what it covers, what it's used for, and the side effect that tends to show up on exams.</p>
+  <div class="filters" role="group" aria-label="Filter by target" id="filters"></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+
+
+<footer>Made for a tutoring session. Coverage follows the lecture's spectrum charts, which are simplified on purpose; real choices depend on local resistance and cultures. Check any detail against your course slides before an exam, since the course is the source of truth for what gets tested.</footer>
+</div>
+
+<script>
+const T={
+ wall:{name:"Cell wall",c:"var(--t-wall)"},
+ mem:{name:"Membrane",c:"var(--t-mem)"},
+ r30:{name:"30S ribosome",c:"var(--t-rib)"},
+ r50:{name:"50S ribosome",c:"var(--t-rib)"},
+ dna:{name:"DNA or RNA",c:"var(--t-dna)"},
+ fol:{name:"Folate synthesis",c:"var(--t-fol)"}
+};
+const BUGS=[
+ ["Gram-positive",[["vre","Enterococcus faecium (VRE)"],["efs","Enterococcus faecalis"],["spn","Strep pneumoniae"],["spy","Strep pyogenes"],["mssa","Staph aureus (MSSA)"],["mrsa","Staph aureus (MRSA)"]]],
+ ["Gram-negative",[["eco","E. coli"],["kpn","Klebsiella"],["pro","Proteus"],["ser","Serratia"],["ent","Enterobacter"],["hfl","H. influenzae"],["nme","N. meningitidis"],["psa","Pseudomonas"]]],
+ ["Anaerobes and atypicals",[["bfr","Bacteroides fragilis"],["atyp","Atypicals (Legionella, Mycoplasma, Chlamydia)"]]]
+];
+const BUG={};BUGS.forEach(([g,l])=>l.forEach(([k,n])=>BUG[k]=n));
+/* cov: 2 reliable, 1 often resistant (light shading on the lecture's chart). chart:false = no flower chart, coverage from the lecture text */
+const D=[
+ {n:"Penicillin G / V",cls:"Natural penicillin",t:"wall",cid:"cidal",mech:"β-lactam ring binds PBPs (transpeptidase) and blocks peptidoglycan cross-linking",cov:"spy2 spn1 efs1 nme1",spec:"Narrow: group A strep, some S. pneumoniae, Clostridium, Treponema, Listeria",use:"Drug of choice for syphilis and strep throat",ae:"Hypersensitivity (rash to anaphylaxis), hemolytic anemia, Jarisch-Herxheimer in syphilis",q:"Drug of choice for syphilis",sig:"Jarisch-Herxheimer reaction (fever, chills after treating syphilis)"},
+ {n:"Nafcillin / oxacillin",cls:"Anti-staph penicillin",t:"wall",cid:"cidal",mech:"Binds PBPs; bulky side chain resists β-lactamase",cov:"spn2 spy2 mssa2",spec:"MSSA and strep. Not MRSA (altered PBP)",use:"Drug of choice for MSSA. Dicloxacillin is the oral one",ae:"Interstitial nephritis (nafcillin), hepatitis (oxacillin)",q:"Penicillin with a bulky side chain that resists staph β-lactamase",sig:"Acute interstitial nephritis"},
+ {n:"Ampicillin / amoxicillin",cls:"Aminopenicillin",t:"wall",cid:"cidal",mech:"Binds PBPs; better at crossing the Gram-negative outer membrane",cov:"efs2 spn2 spy2 hfl1 nme1 eco1 pro1",spec:"Penicillin's Gram-positives plus E. faecalis, Listeria, H. influenzae (β-lactamase negative), E. coli, H. pylori. Loses MSSA",use:"Ampicillin: serious E. faecalis infections, Listeria meningitis. Amoxicillin: strep throat, otitis, CAP, dental prophylaxis",ae:"Rash in a viral illness (mono), diarrhea",q:"Drug of choice for Listeria meningitis and serious E. faecalis infections",sig:"Rash in a patient with mononucleosis"},
+ {n:"Amox-clav / amp-sulbactam",cls:"β-lactam + β-lactamase inhibitor",t:"wall",cid:"cidal",mech:"Aminopenicillin plus an inhibitor that irreversibly binds β-lactamase so the drug survives",cov:"efs2 spn2 spy2 mssa2 pro2 eco1 kpn1 hfl2 nme2 bfr2",spec:"Ampicillin plus MSSA, more Gram-negatives, and anaerobes",use:"Animal bites, dental infections, CAP (amox-clav)",ae:"Diarrhea (most with clavulanate), raised liver enzymes, C. diff",q:"Penicillin combination used for animal bites",sig:"Diarrhea, worst with clavulanate"},
+ {n:"Piperacillin-tazobactam",cls:"β-lactam + β-lactamase inhibitor",t:"wall",cid:"cidal",mech:"Antipseudomonal penicillin plus β-lactamase inhibitor",cov:"efs1 spn2 spy2 mssa2 eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 psa2 bfr2",spec:"Broad: Gram-positives, Gram-negatives including Pseudomonas, anaerobes",use:"Severe intra-abdominal infections, Pseudomonas",ae:"Hypersensitivity, diarrhea, C. diff",q:"The penicillin that covers Pseudomonas"},
+ {n:"Cefazolin / cephalexin",cls:"1st gen cephalosporin",t:"wall",cid:"cidal",mech:"Binds PBPs, same as penicillins",cov:"spn1 spy2 mssa2 pro2 eco2 kpn1",spec:"Strep, MSSA, PEcK (Proteus, E. coli, Klebsiella). No anaerobes, no Enterococcus",use:"Surgical prophylaxis (cefazolin), MSSA infections, skin infections (cephalexin)",ae:"Well tolerated, mild GI upset",q:"Cephalosporin given for surgical prophylaxis"},
+ {n:"Cefoxitin / cefuroxime",cls:"2nd gen cephalosporin",t:"wall",cid:"cidal",mech:"Binds PBPs",cov:"spn1 spy1 mssa1 eco2 kpn1 pro2 hfl2 nme2 bfr1 ent1 ser1",spec:"HENS PEcK Gram-negatives; cefoxitin and cefotetan reach some anaerobes",use:"Intra-abdominal surgical prophylaxis; oral ones for sinusitis, otitis, CAP",ae:"Disulfiram-like reaction (cefotetan)",q:"Cephalosporin generation that adds HENS PEcK and some anaerobes"},
+ {n:"Ceftriaxone / cefotaxime",cls:"3rd gen cephalosporin",t:"wall",cid:"cidal",mech:"Binds PBPs",cov:"spn2 spy2 mssa1 eco2 kpn2 pro2 ser2 ent1 hfl2 nme2",spec:"Excellent strep, good Gram-negatives. No Pseudomonas, no ESBL, no anaerobes",use:"Ceftriaxone: meningitis, gonorrhea, disseminated Lyme, pneumonia. Cefotaxime: neonatal meningitis",ae:"Biliary sludge; contraindicated in neonates (jaundice). Cleared in bile, not urine",q:"First-line for meningitis and gonorrhea; cleared in bile, not urine",sig:"Biliary sludge, and jaundice in a newborn"},
+ {n:"Ceftazidime",cls:"3rd gen cephalosporin",t:"wall",cid:"cidal",mech:"Binds PBPs",cov:"spn1 spy1 eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 psa2",spec:"Gram-negatives including Pseudomonas; unreliable Gram-positives",use:"Pseudomonas; with ampicillin for neonatal meningitis",ae:"Hypersensitivity, C. diff",q:"3rd generation cephalosporin that covers Pseudomonas but has weak Gram-positive activity"},
+ {n:"Cefepime",cls:"4th gen cephalosporin",t:"wall",cid:"cidal",mech:"Binds PBPs; resists β-lactamase, so keeps Pseudomonas",cov:"spn2 spy2 mssa2 eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 psa2",spec:"Strong Gram-positive and Gram-negative including Pseudomonas, Acinetobacter",use:"Febrile neutropenia, broad empiric coverage in hospital infections",ae:"Neurotoxicity: encephalopathy, myoclonus, seizures, worst with kidney failure and an unadjusted dose",q:"Cephalosporin for febrile neutropenia that is strong on both Gram-positives and Pseudomonas",sig:"Confusion and myoclonus in a patient with kidney failure"},
+ {n:"Ceftaroline",cls:"5th gen cephalosporin",t:"wall",cid:"cidal",mech:"Binds PBPs, including PBP2a, the altered PBP of MRSA",cov:"spn2 spy2 mssa2 mrsa2 eco2 kpn2 pro2 ent2 hfl2 nme2",spec:"Gram-positives including MRSA, some Gram-negatives. No Pseudomonas",use:"MRSA bacteremia, endocarditis, complicated infections",ae:"Agranulocytosis and cytopenias with long use",q:"The only cephalosporin that binds PBP2a and so covers MRSA",sig:"Agranulocytosis"},
+ {n:"Ceftolozane-tazo / ceftazidime-avibactam",cls:"Cephalosporin + new inhibitor",t:"wall",cid:"cidal",chart:false,mech:"Antipseudomonal cephalosporin plus β-lactamase inhibitor",cov:"psa2 eco2 kpn2",spec:"Multidrug-resistant Gram-negatives and Pseudomonas; ceftazidime-avibactam also carbapenemase producers. No MRSA, no anaerobes",use:"Multidrug-resistant Gram-negative infections",ae:"Hypersensitivity",q:"Cephalosporin paired with a newer β-lactamase inhibitor for multidrug-resistant Gram-negatives"},
+ {n:"Cefiderocol",cls:"Siderophore cephalosporin",t:"wall",cid:"cidal",chart:false,mech:"Chelates iron and is pulled through the outer membrane by the bug's own iron transport, then binds PBPs",cov:"psa2 eco2 kpn2",spec:"Multidrug-resistant Gram-negatives: Pseudomonas, Acinetobacter, Enterobacterales, Stenotrophomonas",use:"Resistant Gram-negative infections",ae:"Hypersensitivity",q:"The \"Trojan horse\" that enters through the iron transporter"},
+ {n:"Imipenem / meropenem",cls:"Carbapenem",t:"wall",cid:"cidal",mech:"Binds PBPs; very resistant to β-lactamases",cov:"efs1 spn2 spy2 mssa2 eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 psa2 bfr2",spec:"Broadest: Gram-negatives including Pseudomonas and Acinetobacter, anaerobes, strep, MSSA. Not MRSA",use:"Severe hospital infections, ESBL organisms, febrile neutropenia. Imipenem always given with cilastatin",ae:"Seizures (imipenem worst); under 1% cross-reactivity with penicillin",q:"Always given with cilastatin so the kidney doesn't break it down",sig:"Seizures, especially with kidney failure or a history of stroke or seizures"},
+ {n:"Ertapenem",cls:"Carbapenem",t:"wall",cid:"cidal",mech:"Binds PBPs",cov:"spn2 spy2 mssa2 eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 bfr2",spec:"Like meropenem but no Pseudomonas, Acinetobacter or Enterococcus",use:"ESBL infections; once daily",ae:"Hallucinations, GI upset, rash; poor results with low albumin",q:"Once-daily carbapenem that does NOT cover Pseudomonas"},
+ {n:"Aztreonam",cls:"Monobactam",t:"wall",cid:"cidal",mech:"Binds PBPs; single-ring β-lactam the immune system doesn't recognize as a penicillin",cov:"eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 psa2",spec:"Gram-negatives only, including Pseudomonas. No Gram-positives, no anaerobes",use:"Serious Gram-negative infection in a patient with true IgE penicillin allergy",ae:"Rash, GI upset. Only cross-reacts with ceftazidime (shared side chain)",q:"Safe in true penicillin anaphylaxis; Gram-negatives only"},
+ {n:"Vancomycin",cls:"Glycopeptide",t:"wall",cid:"cidal",mech:"Binds the D-Ala-D-Ala end of wall precursors and blocks transglycosylation. Does not bind PBPs",cov:"efs2 spn2 spy2 mssa2 mrsa2",spec:"Gram-positives including MRSA. No Gram-negatives. Oral form only for C. diff",use:"Serious MRSA infections: pneumonia, endocarditis, meningitis, sepsis",ae:"Infusion syndrome (flushing, itching, not an allergy), nephrotoxicity, rarely ototoxicity",q:"Binds D-Ala-D-Ala instead of PBPs",sig:"Flushing and itching of the upper body during a fast infusion"},
+ {n:"Telavancin, dalbavancin, oritavancin",cls:"Lipoglycopeptides (FYI)",t:"wall",cid:"cidal",chart:false,mech:"Vancomycin relatives; bind D-Ala-D-Ala",cov:"mssa2 mrsa2 spy2",spec:"Gram-positives only, like vancomycin",use:"Dalbavancin and oritavancin last very long",ae:"Similar to vancomycin",q:"Vancomycin relatives, two of them very long-acting"},
+ {n:"Fosfomycin",cls:"Phosphonic acid",t:"wall",cid:"cidal",chart:false,mech:"Blocks the first step of peptidoglycan synthesis",cov:"eco2 kpn2 pro2 ser2 efs2 vre2 mssa2",spec:"E. coli, Klebsiella, Proteus, Serratia, E. faecalis and faecium, Staph aureus",use:"Single dose for a UTI; concentrates in urine for days",ae:"Low toxicity, little absorbed",q:"Single oral dose for a UTI; blocks the very first step of wall synthesis"},
+ {n:"Daptomycin",cls:"Lipopeptide",t:"mem",cid:"cidal",mech:"Inserts into the membrane with calcium, depolarizes it",cov:"vre2 efs2 spn2 spy2 mssa2 mrsa2",spec:"Gram-positives including MRSA and VRE. No Gram-negatives",use:"Bacteremia, endocarditis, bone and skin infections. Never pneumonia: lung surfactant inactivates it",ae:"High CK, myopathy, rhabdomyolysis; eosinophilic pneumonia",q:"Covers MRSA and VRE but is inactivated by lung surfactant",sig:"Muscle pain with a high CK"},
+ {n:"Gentamicin, tobramycin, amikacin",cls:"Aminoglycosides",t:"r30",cid:"cidal",mech:"Irreversibly bind 30S, block the initiation complex and cause mRNA misreading",cov:"eco2 kpn2 pro2 ser2 ent2 psa2 hfl1",spec:"Alone, Gram-negatives only including Pseudomonas. With a wall drug, synergy on Enterococcus and Staph. Amikacin: nontuberculous mycobacteria",use:"Gram-negative infections; ampicillin plus gentamicin for E. faecalis endocarditis",ae:"Ototoxicity (can be permanent), nephrotoxicity (ATN), neuromuscular blockade",q:"Bactericidal 30S drugs that need a wall drug to get into Gram-positives",sig:"Hearing loss and kidney injury"},
+ {n:"Doxycycline, tetracycline, minocycline",cls:"Tetracyclines",t:"r30",cid:"static",mech:"Reversibly bind 30S and block tRNA from the A site",cov:"spn1 spy1 mssa2 mrsa2 atyp2 hfl2",spec:"Gram-positives including MRSA, atypicals, Rickettsia, Borrelia, H. pylori. Get inside cells",use:"Doxycycline: Lyme, Rocky Mountain spotted fever, chlamydia, CAP, syphilis. Not for UTIs or bacteremia",ae:"Teeth staining, photosensitivity, esophagitis, hepatotoxicity; avoid in pregnancy; chelated by milk and antacids",q:"Drug of choice for Lyme and Rocky Mountain spotted fever",sig:"Stained teeth in a child"},
+ {n:"Tigecycline / eravacycline",cls:"Glycylcyclines",t:"r30",cid:"static",mech:"Tetracycline relatives that bind 30S and dodge tetracycline resistance",cov:"vre2 efs2 spn2 spy2 mssa2 mrsa2 eco2 kpn2 ser2 ent2 hfl2 atyp2 bfr2",spec:"Very broad: MRSA, VRE, ESBL Gram-negatives, Acinetobacter, anaerobes. NOT Pseudomonas, Proteus, Providencia, Morganella (the 4 Ps)",use:"Resistant infections, nontuberculous mycobacteria",ae:"Like tetracyclines",q:"Broad tetracycline relative that misses the \"4 Ps,\" including Pseudomonas and Proteus"},
+ {n:"Azithromycin, clarithromycin, erythromycin",cls:"Macrolides",t:"r50",cid:"static",mech:"Bind 50S and block translocation from the A site to the P site",cov:"spn2 spy2 atyp2 hfl2 nme1",spec:"Respiratory strep, atypicals (Mycoplasma, Legionella, Chlamydia), Bordetella, H. pylori (clarithro), MAC prophylaxis",use:"\"Respiratory, atypicals, STIs.\" Erythromycin also speeds GI motility",ae:"GI upset (worst with erythromycin), QT prolongation, liver (clarithro), CYP inhibition",q:"50S drugs that block translocation; think respiratory, atypicals, STIs",sig:"QT prolongation and CYP inhibition"},
+ {n:"Clindamycin",cls:"Lincosamide",t:"r50",cid:"static",mech:"Binds 50S and blocks peptidyl transferase",cov:"spn2 spy2 mssa2 mrsa1 bfr1",spec:"Gram-positives including some MRSA, anaerobes; shuts off toxin production. No Gram-negatives, lots of resistance",use:"Skin and soft tissue, mouth and throat infections",ae:"C. difficile, pseudomembranous colitis",q:"50S drug that also turns off toxin production in Gram-positives",sig:"Pseudomembranous colitis (the classic culprit)"},
+ {n:"Linezolid",cls:"Oxazolidinone",t:"r50",cid:"static",mech:"Binds 23S rRNA of the 50S and stops the 70S initiation complex forming",cov:"vre2 efs2 spn2 spy2 mssa2 mrsa2",spec:"Gram-positives only, including MRSA and VRE",use:"MRSA pneumonia, serious Gram-positive infections",ae:"Thrombocytopenia after 2 weeks, serotonin syndrome (weak MAOI), neuropathy, optic neuritis, lactic acidosis",q:"50S drug that stops the initiation complex; covers MRSA and VRE",sig:"Serotonin syndrome in a patient on an SSRI"},
+ {n:"Ciprofloxacin",cls:"Fluoroquinolone",t:"dna",cid:"cidal",mech:"Blocks DNA gyrase (topoisomerase II) and topoisomerase IV",cov:"spy1 mssa1 eco2 kpn2 pro2 ser2 ent2 hfl1 nme1 atyp1 psa2",spec:"Strong Gram-negatives including Pseudomonas; poor strep",use:"UTIs, prostatitis, traveler's diarrhea, Pseudomonas. Not for community pneumonia",ae:"Tendon rupture, QT prolongation, aortic aneurysm, CNS effects, C. diff",q:"Fluoroquinolone with poor strep coverage, so not used for community pneumonia",sig:"Tendon rupture"},
+ {n:"Levofloxacin",cls:"Fluoroquinolone",t:"dna",cid:"cidal",mech:"Blocks DNA gyrase and topoisomerase IV",cov:"spn2 spy2 mssa1 eco2 kpn2 pro2 ser2 ent2 hfl2 nme2 atyp2 psa2",spec:"Good strep plus Gram-negatives including Pseudomonas, atypicals",use:"A preferred drug for community pneumonia (a \"respiratory\" fluoroquinolone)",ae:"Tendon rupture, QT prolongation, aortic aneurysm",q:"Respiratory fluoroquinolone that also covers Pseudomonas"},
+ {n:"Moxifloxacin",cls:"Fluoroquinolone",t:"dna",cid:"cidal",mech:"Blocks DNA gyrase and topoisomerase IV",cov:"spn2 spy2 mssa1 eco2 kpn2 pro2 ser2 ent2 hfl2 nme1 atyp2 bfr1",spec:"Strong Gram-positive and anaerobes; NO Pseudomonas",use:"Respiratory and intra-abdominal infections. Not for UTIs: doesn't reach the urine",ae:"Tendon rupture, QT prolongation",q:"Fluoroquinolone that covers anaerobes but not Pseudomonas, and can't treat a UTI"},
+ {n:"Metronidazole",cls:"Nitroimidazole",t:"dna",cid:"cidal",mech:"Prodrug reduced inside anaerobes into free radicals that damage DNA",cov:"bfr2",spec:"Anaerobes (B. fragilis, Clostridium) and protozoa (Giardia, Trichomonas, Entamoeba)",use:"Intra-abdominal infections, bacterial vaginosis, trichomoniasis, C. diff",ae:"Disulfiram-like reaction with alcohol, metallic taste, neuropathy with long use",q:"Prodrug activated only inside anaerobes, where it makes DNA-damaging radicals",sig:"Flushing and vomiting after drinking alcohol"},
+ {n:"Fidaxomicin",cls:"Macrocyclic macrolide",t:"dna",cid:null,chart:false,mech:"Binds the switch region of RNA polymerase and blocks transcription",cov:"",spec:"C. difficile only",use:"C. diff, with fewer recurrences",ae:"GI upset",q:"Blocks bacterial RNA polymerase; used only for C. diff"},
+ {n:"TMP-SMX (Bactrim)",cls:"Antifolate",t:"fol",cid:"cidal",mech:"SMX blocks dihydropteroate synthase, TMP blocks dihydrofolate reductase: two steps in a row of folate synthesis",cov:"mssa2 mrsa2 eco2 kpn2 pro2 ser2 ent2 hfl1",spec:"MRSA, many Gram-negatives (not Pseudomonas), Stenotrophomonas, Pneumocystis, Nocardia, Listeria",use:"Skin infections, PCP pneumonia",ae:"Hyperkalemia, crystalluria and kidney injury, marrow suppression, photosensitivity, SJS",q:"Blocks two steps in a row of folate synthesis; treats PCP pneumonia",sig:"Hyperkalemia"}
+];
+D.forEach(d=>{d.c={};(d.cov||"").split(/\s+/).filter(Boolean).forEach(s=>{const m=s.match(/^([a-z]+)(\d)$/);d.c[m[1]]=+m[2]})});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* explorer */
+let mode="drug";
+function fillPick(){
+  const p=$("pick");p.innerHTML="";
+  $("pickLbl").textContent=mode==="drug"?"Drug":"Bug";
+  if(mode==="drug")D.forEach((d,i)=>p.add(new Option(d.n+(d.chart===false?" (no chart)":""),i)));
+  else BUGS.forEach(([g,l])=>{const og=document.createElement("optgroup");og.label=g;l.forEach(([k,n])=>og.appendChild(new Option(n,k)));p.appendChild(og)});
+  show();
+}
+function show(){
+  const v=$("pick").value,o=$("out");
+  if(mode==="drug"){
+    const d=D[+v];
+    o.innerHTML=`<div class="groups">${BUGS.map(([g,l])=>`<div class="grp"><h4>${g}</h4><div class="bugs">${l.map(([k,n])=>{const c=d.c[k]||0;const cl=c===2?"y":c===1?"p":"n";return `<div class="bug ${cl}"><span>${n}</span><span class="lv">${c===2?"reliable":c===1?"often resistant":"no"}</span></div>`}).join("")}</div></div>`).join("")}</div>
+    <p class="note" style="margin-top:12px"><b>${esc(d.n)}:</b> ${esc(d.spec)}.${d.chart===false?" This drug has no flower chart in the lecture, so the boxes only show what the slide text names.":""}</p>`;
+  }else{
+    const r2=D.filter(d=>d.c[v]===2),r1=D.filter(d=>d.c[v]===1);
+    const grp=list=>{const by={};list.forEach(d=>(by[d.t]=by[d.t]||[]).push(d));return Object.keys(T).filter(k=>by[k]).map(k=>`<div class="dgrp"><h4 style="color:${T[k].c}">${T[k].name}</h4><div class="chips">${by[k].map(d=>`<span class="chip CL">${esc(d.n)}</span>`).join("")}</div></div>`).join("")};
+    o.innerHTML=`<div class="druglist"><h3>Reliable for ${esc(BUG[v])}</h3>${r2.length?grp(r2).replace(/CL/g,"y"):'<p class="note">None of these drugs.</p>'}
+      ${r1.length?`<h3 style="margin-top:6px">Works, but resistance is common</h3>${grp(r1).replace(/CL/g,"p")}`:""}</div>`;
+  }
+}
+document.querySelectorAll(".tabs .fbtn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs .fbtn").forEach(o=>o.setAttribute("aria-pressed",o===b));mode=b.dataset.m;fillPick()}));
+$("pick").addEventListener("change",show);
+fillPick();
+
+/* cards */
+const F=[["all","All"],["wall","Cell wall"],["mem","Membrane"],["r30","30S"],["r50","50S"],["dna","DNA or RNA"],["fol","Folate"]];
+$("filters").innerHTML=F.map(([k,n],i)=>`<button class="fbtn" data-f="${k}" aria-pressed="${i===0}">${n}</button>`).join("");
+function renderCards(f){
+  $("cards").innerHTML=D.filter(d=>f==="all"||d.t===f).map(d=>`<article class="card" style="--c:${T[d.t].c}">
+    <div class="top"><span class="name">${esc(d.n)}</span><span class="tag">${esc(d.cls)}</span></div>
+    <dl><dt>Acts on</dt><dd>${T[d.t].name}${d.cid?` <span class="cid">${d.cid==="cidal"?"bactericidal":"bacteriostatic"}</span>`:""}</dd>
+    <dt>How</dt><dd>${esc(d.mech)}</dd><dt>Covers</dt><dd>${esc(d.spec)}</dd><dt>Use</dt><dd>${esc(d.use)}</dd></dl>
+    <div class="hook"><b>Side effects:</b> ${esc(d.ae)}</div></article>`).join("");
+}
+$("filters").addEventListener("click",e=>{const b=e.target.closest(".fbtn");if(!b)return;
+  $("filters").querySelectorAll(".fbtn").forEach(o=>o.setAttribute("aria-pressed",o===b));renderCards(b.dataset.f)});
+renderCards("all");
+
+/* quiz */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const short=d=>d.n.split(" (")[0];
+const byN={};D.forEach(d=>byN[d.n]=d);
+const DX="Doxycycline, tetracycline, minocycline",AZ="Azithromycin, clarithromycin, erythromycin",AG="Gentamicin, tobramycin, amikacin",AM="Ampicillin / amoxicillin",CRO="Ceftriaxone / cefotaxime",CARB="Imipenem / meropenem",TMP="TMP-SMX (Bactrim)",AVI="Ceftolozane-tazo / ceftazidime-avibactam";
+/* first-line and "which one" questions: prompt, answer, distractors (all clearly wrong for this prompt), why */
+const FL=[
+ ["What's first-line for syphilis?","Penicillin G / V",["Vancomycin","Ciprofloxacin","Clindamycin"],"Penicillin G is the drug of choice for syphilis. Watch for the Jarisch-Herxheimer reaction after the first dose."],
+ ["What's the drug of choice for strep throat (group A strep)?","Penicillin G / V",["Aztreonam","Ciprofloxacin",AG],"Penicillin covers group A strep, which has never become resistant to it."],
+ ["What's the drug of choice for MSSA?","Nafcillin / oxacillin",[AM,"Aztreonam","Ceftazidime"],"\"Naf for Staph.\" The bulky side chain resists staph β-lactamase. (Cefazolin is the cephalosporin option.)"],
+ ["What's the drug of choice for Listeria meningitis?",AM,["Ceftriaxone / cefotaxime","Cefepime","Vancomycin"],"\"Amp up for Listeria.\" No cephalosporin covers Listeria."],
+ ["What's the drug of choice for a serious Enterococcus faecalis infection?",AM,["Ceftriaxone / cefotaxime","Nafcillin / oxacillin","Cefazolin / cephalexin"],"Ampicillin. No cephalosporin reliably covers Enterococcus, and nafcillin trades it away for staph."],
+ ["What's the go-to oral antibiotic for a dog or cat bite?","Amox-clav / amp-sulbactam",["Cefazolin / cephalexin","Ciprofloxacin","Metronidazole"],"Bites need strep, staph and mouth anaerobes covered, which the β-lactamase inhibitor makes possible."],
+ ["What's given for surgical prophylaxis?","Cefazolin / cephalexin",["Ceftazidime","Aztreonam","Fidaxomicin"],"Cefazolin covers skin strep and MSSA, the usual wound bugs."],
+ ["What's first-line for bacterial meningitis in an adult?",CRO,["Cefazolin / cephalexin","Daptomycin","Ertapenem"],"Ceftriaxone reaches the CSF and covers S. pneumoniae and N. meningitidis."],
+ ["What's first-line for gonorrhea?",CRO,["Cefazolin / cephalexin","Vancomycin","Metronidazole"],"Ceftriaxone is first-line for gonorrhea."],
+ ["Which cephalosporin is the classic pick for febrile neutropenia?","Cefepime",["Ceftriaxone / cefotaxime","Cefazolin / cephalexin","Ceftaroline"],"Cefepime is strong on Gram-positives and Gram-negatives and covers Pseudomonas."],
+ ["What's the drug of choice for a severe infection from an ESBL-producing E. coli?",CARB,["Ceftriaxone / cefotaxime",AM,"Cefazolin / cephalexin"],"Carbapenems resist ESBL enzymes, which chew up penicillins and 3rd generation cephalosporins."],
+ ["Gram-negative sepsis in a patient who had anaphylaxis to penicillin. Which β-lactam is safe?","Aztreonam",["Piperacillin-tazobactam","Cefepime","Amox-clav / amp-sulbactam"],"Aztreonam's single ring isn't recognized as a penicillin (only ceftazidime shares its side chain)."],
+ ["What's the treatment for MRSA pneumonia?","Vancomycin",["Daptomycin","Nafcillin / oxacillin","Cefazolin / cephalexin"],"Vancomycin (linezolid is the other option). Daptomycin kills MRSA but is inactivated by lung surfactant."],
+ ["Which MRSA drug will fail in MRSA pneumonia?","Daptomycin",["Vancomycin","Linezolid","Ceftaroline"],"Lung surfactant inactivates daptomycin."],
+ ["What's first-line for early Lyme disease (bullseye rash after a tick bite)?",DX,["Penicillin G / V","Clindamycin","Levofloxacin"],"Doxycycline gets into cells and treats Borrelia and Rickettsia."],
+ ["What's the drug of choice for Rocky Mountain spotted fever?",DX,["Ceftriaxone / cefotaxime","Ciprofloxacin","Nafcillin / oxacillin"],"Doxycycline. Tetracyclines are intracellular killers, perfect for Rickettsia."],
+ ["Which class treats whooping cough (Bordetella pertussis)?",AZ,["Cefazolin / cephalexin","Aztreonam","Vancomycin"],"Macrolides cover Bordetella and the atypicals."],
+ ["Which drug is the macrolide in H. pylori triple therapy?",AZ,["Clindamycin","Linezolid","Vancomycin"],"Clarithromycin, with amoxicillin and a proton pump inhibitor."],
+ ["Which fluoroquinolone is a preferred drug for community-acquired pneumonia and also covers Pseudomonas?","Levofloxacin",["Ciprofloxacin","Moxifloxacin",AG],"Levofloxacin covers S. pneumoniae and atypicals (cipro misses strep) and Pseudomonas (moxi doesn't)."],
+ ["Which drug treats a simple UTI in a single oral dose?","Fosfomycin",["Moxifloxacin","Vancomycin",DX],"Fosfomycin concentrates in the urine for days after one dose."],
+ ["Which fluoroquinolone is used for traveler's diarrhea and prostatitis?","Ciprofloxacin",["Moxifloxacin","Vancomycin","Linezolid"],"Cipro: strong Gram-negatives and good urine and tissue levels."],
+ ["Which fluoroquinolone can't treat a UTI?","Moxifloxacin",["Ciprofloxacin","Levofloxacin","Fosfomycin"],"Moxifloxacin doesn't reach high enough levels in the urine."],
+ ["What's first-line for Pneumocystis (PCP) pneumonia?",TMP,[AZ,"Levofloxacin","Vancomycin"],"TMP-SMX also covers Nocardia and Stenotrophomonas."],
+ ["What treats Nocardia?",TMP,["Clindamycin","Metronidazole","Aztreonam"],"TMP-SMX. (Sulfa for Nocardia, a classic pairing.)"],
+ ["What treats bacterial vaginosis and trichomoniasis?","Metronidazole",["Ciprofloxacin","Cefazolin / cephalexin","Vancomycin"],"Metronidazole covers anaerobes and protozoa."],
+ ["Ceftriaxone is given for a mixed intra-abdominal infection. What do you add for anaerobes?","Metronidazole",["Vancomycin","Aztreonam",AG],"Ceftriaxone has no broad anaerobic activity; metronidazole fills the gap."],
+ ["Which C. difficile drug has the fewest recurrences?","Fidaxomicin",["Clindamycin","Ciprofloxacin","Amox-clav / amp-sulbactam"],"Fidaxomicin blocks RNA polymerase and is used only for C. diff."],
+ ["Which drug is given by mouth only for C. difficile, because it isn't absorbed?","Vancomycin",["Clindamycin","Daptomycin","Linezolid"],"Oral vancomycin stays in the gut; IV vancomycin is for systemic infections."],
+ ["What do you pair with ampicillin for synergy in E. faecalis endocarditis?",AG,["Clindamycin",AZ,DX],"Gentamicin. The wall drug opens the door so the aminoglycoside can get in."],
+ ["Which drug covers VRE in the bloodstream?","Daptomycin",["Vancomycin","Nafcillin / oxacillin","Ceftriaxone / cefotaxime"],"Daptomycin and linezolid cover VRE. Vancomycin, by definition, doesn't."],
+ ["Which drug is added to turn off toxin production in a toxin-making strep or staph infection?","Clindamycin",["Vancomycin","Aztreonam","Ciprofloxacin"],"Clindamycin blocks protein synthesis, including the toxins."],
+ ["Which drug still works on carbapenemase-producing Klebsiella?",AVI,["Ertapenem","Ceftriaxone / cefotaxime","Amox-clav / amp-sulbactam"],"Ceftazidime-avibactam keeps activity against carbapenemase producers."],
+ ["Which 3rd generation cephalosporin covers Pseudomonas?","Ceftazidime",["Ceftriaxone / cefotaxime","Cefazolin / cephalexin","Ceftaroline"],"Ceftazidime trades ceftriaxone's Gram-positive coverage for Pseudomonas."],
+ ["Which is the only cephalosporin that covers MRSA?","Ceftaroline",["Cefepime","Ceftriaxone / cefotaxime","Cefazolin / cephalexin"],"Ceftaroline binds PBP2a."],
+ ["Which carbapenem does NOT cover Pseudomonas?","Ertapenem",[CARB,"Piperacillin-tazobactam","Cefepime"],"Ertapenem is the narrow, once-daily carbapenem."],
+ ["Which class should you avoid for bacteremia because it leaves the blood too fast?",DX,["Vancomycin","Nafcillin / oxacillin","Cefazolin / cephalexin"],"Tetracyclines distribute rapidly out of plasma into tissues."]
+];
+FL.forEach(f=>{[f[1],...f[2]].forEach(n=>{if(!byN[n])console.error("FL name",n)})});
+let right=0,total=0,streak=0,best=0,last=null,locked=false,timer=null,miss={},qmode="mix";
+try{best=+localStorage.getItem("abx-best")||0}catch(e){}
+$("best").textContent=best;
+function nameOpts(x,ok){
+  const bad=d=>d===x||(ok&&ok(d));
+  const same=shuffle(D.filter(d=>!bad(d)&&d.t===x.t)).slice(0,2);
+  const rest=shuffle(D.filter(d=>!bad(d)&&!same.includes(d))).slice(0,3-same.length);
+  return shuffle([x,...same,...rest]).map(short);
+}
+const GRP={bl:["Penicillin G / V","Nafcillin / oxacillin",AM,"Amox-clav / amp-sulbactam","Piperacillin-tazobactam","Cefazolin / cephalexin","Cefoxitin / cefuroxime",CRO,"Ceftazidime","Cefepime","Ceftaroline",AVI,"Cefiderocol",CARB,"Ertapenem","Aztreonam"],
+ glyco:["Vancomycin","Telavancin, dalbavancin, oritavancin"],tet:[DX,"Tigecycline / eravacycline"],fq:["Ciprofloxacin","Levofloxacin","Moxifloxacin"]};
+D.forEach(d=>{d.g=d.n;for(const g in GRP)if(GRP[g].includes(d.n))d.g=g});
+/* pairs where one drug's clue or coverage also fits the other */
+const AMB=[[AM,"Amox-clav / amp-sulbactam"],["Metronidazole","Cefoxitin / cefuroxime"],["Penicillin G / V",CRO],["Penicillin G / V",DX],
+ ["Vancomycin",AG],["Telavancin, dalbavancin, oritavancin",AG],["Vancomycin","Telavancin, dalbavancin, oritavancin"],[AZ,"Ciprofloxacin"],[AZ,"Levofloxacin"],[AZ,"Moxifloxacin"],
+ ["Cefepime",CARB],["Cefepime","Ertapenem"],["Aztreonam",CARB],["Aztreonam","Ertapenem"],["Clindamycin","Linezolid"],["Cefazolin / cephalexin","Cefoxitin / cefuroxime"],[AVI,"Cefiderocol"],["Daptomycin","Linezolid"]];
+const FQS=["Ciprofloxacin","Levofloxacin","Moxifloxacin"];
+FQS.forEach(f=>AMB.push(["Nafcillin / oxacillin",f],["Cefepime",f],[CARB,f],["Daptomycin",f]));
+AMB.push(["Nafcillin / oxacillin",TMP],[CRO,TMP],["Cefepime","Metronidazole"],[CARB,"Metronidazole"],["Ceftaroline",TMP],["Ceftaroline","Linezolid"]);
+const amb=(x,d)=>AMB.some(([a,b])=>(a===x.n&&b===d.n)||(b===x.n&&a===d.n))||(x.n==="Clindamycin"&&/C\. diff/.test(d.ae))||(d.n==="Clindamycin"&&/C\. diff/.test(x.ae));
+const conf=(x,d)=>x.g===d.g||amb(x,d);
+const TGT=["Cell wall","Membrane","30S ribosome","50S ribosome","DNA or RNA","Folate synthesis"];
+const lc=s=>/^[A-Z][A-Z]/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
+const BK=Object.keys(BUG);
+const TYPES={
+ covwhat:{cat:"cov",ok:x=>x.chart!==false&&Object.values(x.c).includes(2)&&BK.filter(k=>!x.c[k]).length>=3,
+   f:x=>{const b=pick(BK.filter(k=>x.c[k]===2)),no=shuffle(BK.filter(k=>!x.c[k])).slice(0,3);
+     return {t:"Coverage",p:`Which of these does ${short(x)} reliably cover?`,o:shuffle([b,...no]).map(k=>BUG[k]),a:BUG[b]}}},
+ covgap:{cat:"cov",ok:x=>x.chart!==false&&BK.filter(k=>x.c[k]===2).length>=3&&BK.some(k=>!x.c[k]),
+   f:x=>{const b=pick(BK.filter(k=>!x.c[k])),yes=shuffle(BK.filter(k=>x.c[k]===2)).slice(0,3);
+     return {t:"Coverage gap",p:`Which of these does ${short(x)} NOT reliably cover?`,o:shuffle([b,...yes]).map(k=>BUG[k]),a:BUG[b]}}},
+ covsum:{cat:"cov",ok:x=>true,
+   f:x=>({t:"Coverage",p:`What's the coverage of ${short(x)}?`,o:shuffle([x.spec,...shuffle(D.filter(d=>d!==x&&!amb(x,d)&&d.cov!==x.cov).map(d=>d.spec)).slice(0,3)]),a:x.spec})},
+ cov:{cat:"cov",ok:x=>x.chart!==false&&Object.values(x.c).includes(2),
+   f:x=>{const b=pick(Object.keys(x.c).filter(k=>x.c[k]===2));
+   const no=shuffle(D.filter(d=>d!==x&&!d.c[b]&&d.chart!==false)).slice(0,3);
+   return {t:"Coverage",p:`Which of these reliably covers ${BUG[b]}?`,o:shuffle([x,...no]).map(short),a:short(x)}}},
+ sig:{cat:"ae",ok:x=>!!x.sig,f:x=>({t:"Side effect clue",p:`The vignette says: ${lc(x.sig)}. Which drug?`,o:nameOpts(x,d=>conf(x,d)),a:short(x)})},
+ aeof:{cat:"ae",ok:x=>!!x.sig,f:x=>({t:"Side effect",p:`Which side effect is classic for ${short(x)}?`,o:shuffle([x.sig,...shuffle(D.filter(d=>d.sig&&d!==x&&!conf(x,d)&&d.n!=="Clindamycin").map(d=>d.sig)).slice(0,3)]),a:x.sig})},
+ fn:{cat:"mech",ok:x=>true,f:x=>({t:"Name the drug",p:x.q,o:nameOpts(x,d=>amb(x,d)),a:short(x)})},
+ tgt:{cat:"mech",ok:x=>true,f:x=>({t:"Where does it act?",p:`${short(x)}: what does it hit?`,o:shuffle([T[x.t].name,...shuffle(TGT.filter(s=>s!==T[x.t].name)).slice(0,3)]),a:T[x.t].name})},
+ mech:{cat:"mech",ok:x=>true,f:x=>({t:"Mechanism",p:`Which drug works like this: ${lc(x.mech)}?`,o:nameOpts(x,d=>d.g===x.g),a:short(x)})},
+ cid:{cat:"mech",ok:x=>!!x.cid,f:x=>({t:"Kill or stop?",p:`Is ${short(x)} bactericidal or bacteriostatic?`,o:["Bactericidal","Bacteriostatic"],a:x.cid==="cidal"?"Bactericidal":"Bacteriostatic"})}
+};
+function flQ(f){const x=byN[f[1]];return {x,key:f[0],q:{t:"First-line",p:f[0],o:shuffle([f[1],...f[2]]).map(n=>short(byN[n])),a:short(x),why:f[3]}}}
+function drugQ(cats){
+  const pool=D.filter(d=>d.n!==last&&Object.entries(TYPES).some(([k,v])=>cats.includes(v.cat)&&v.ok(d)));
+  const x=pick(pool.flatMap(d=>Array(1+Math.min(3,miss[d.n]||0)).fill(d)));
+  const ks=Object.keys(TYPES).filter(k=>cats.includes(TYPES[k].cat)&&TYPES[k].ok(x));
+  return {x,key:x.n,q:TYPES[pick(ks)].f(x)};
+}
+function nextQ(){
+  if(qmode==="first"||(qmode==="mix"&&Math.random()<.3)){
+    const pool=FL.filter(f=>f[0]!==last);return flQ(pick(pool.flatMap(f=>Array(1+Math.min(3,miss[f[0]]||0)).fill(f))));
+  }
+  return drugQ(qmode==="mix"?["cov","ae","mech"]:[qmode]);
+}
+let cur=null;
+function ask(){
+  clearTimeout(timer);locked=false;$("fb").hidden=true;$("next").hidden=true;$("opts").innerHTML="";
+  cur=nextQ();last=cur.key;const q=cur.q;
+  $("qtype").textContent=q.t;$("prompt").textContent=q.p;
+  q.o.forEach((t,i)=>{const b=document.createElement("button");b.className="opt";
+    b.innerHTML=`<span class="key">${i+1}</span>${esc(t)}`;b.dataset.v=t;
+    b.addEventListener("click",()=>grade(b));$("opts").appendChild(b)});
+}
+function grade(btn){
+  if(locked)return;locked=true;total++;
+  const {x,key,q}=cur,ok=btn.dataset.v===q.a;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.v===q.a)b.classList.add("right")});
+  if(ok){right++;streak++;if(miss[key])miss[key]--;if(streak>best){best=streak;try{localStorage.setItem("abx-best",best)}catch(e){}}}
+  else{btn.classList.add("wrong");streak=0;miss[key]=(miss[key]||0)+1}
+  $("score").textContent=`${right} / ${total}`;$("streak").textContent=streak;$("best").textContent=best;
+  const fb=$("fb");fb.hidden=false;
+  fb.innerHTML=`<span class="verdict">${ok?"Right.":"Not quite. It was "+esc(q.a)+"."}</span>
+    ${q.why?`<span>${esc(q.why)}</span>`:""}
+    <span><b>${esc(x.n)}</b> · ${T[x.t].name}${x.cid?", "+(x.cid==="cidal"?"bactericidal":"bacteriostatic"):""}. Covers: ${esc(x.spec)}. Watch for: ${esc(x.ae)}.</span>`;
+  const weak=Object.entries(miss).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k])=>byN[k]?short(byN[k]):k.replace(/\?$/,""));
+  $("weak").hidden=!weak.length;$("weak").textContent=weak.length?`Coming back more often: ${weak.join("; ")}`:"";
+  if(ok)timer=setTimeout(ask,matchMedia("(prefers-reduced-motion: reduce)").matches?1600:1100);
+  else{$("next").hidden=false;$("next").focus()}
+}
+$("next").addEventListener("click",ask);
+$("qmodes").addEventListener("click",e=>{const b=e.target.closest(".fbtn");if(!b)return;
+  $("qmodes").querySelectorAll(".fbtn").forEach(o=>o.setAttribute("aria-pressed",o===b));qmode=b.dataset.q;last=null;
+  $("qtitle").textContent=b.textContent;ask()});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("select,input,textarea"))return;
+  const opts=[...document.querySelectorAll(".opt")];
+  if(!locked&&/^[1-9]$/.test(e.key)&&opts[+e.key-1]){e.preventDefault();opts[+e.key-1].click()}
+  else if(locked&&e.key==="Enter"){e.preventDefault();ask()}
+});
+ask();
+</script>
+</body></html>
